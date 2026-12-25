@@ -1,25 +1,31 @@
 #import "../lib.typ": *
 
-#show: fcyt-theme.with(
-  titulo: [Notación y Operaciones],
-  subtitulo: [Teoría de Autómatas - UMSS],
+#show: umss-stargazer.with(
+  titulo: [Teoría de Autómatas y Lenguajes],
+  subtitulo: [Unidad 1: Notación y Operaciones],
   autor: [S. Alex - Ing. Informática],
-  tema: "gris", // "oscuro" "claro" "gris"
+  tema: "claro", // Ideal para el proyector de la facultad
+  logo_u: "Anexos/UMSS-horizontal.png", // Asegúrate de tener estas imágenes en tu carpeta
+  logo_f: "Anexos/FCYT-horizontal.png",
 )
 
 = Introducción
 
-== Chuleta del Día 1
-Como vimos en la sesión del 08 de enero, la cerradura de Kleene es fundamental:
+== Notación de Lenguajes
+Siguiendo la "Chuleta del Día 1", definimos:
 
-#formula_box("oscuro", $ L^* = union.big_{k=0}^infinity L^k $)
+- *Alfabeto ($Sigma$):* Conjunto finito de símbolos.
+- *Cadenas ($w$):* Secuencias finitas de símbolos.
+- *Lenguajes ($L$):* Subconjuntos de $Sigma^*$.
 
-== Diagrama de Proceso
-#align(center)[
-  #stack(
-    dir: ltr, spacing: 1cm,
-    diagrama_box("oscuro", [Alfabeto $Sigma$]),
-    align(center + horizon)[$arrow.r$],
-    diagrama_box("oscuro", [Lenguaje $L$])
-  )
-]
+#v(1em)
+
+#formula_umss($ L^* = {epsilon} union L union L^2 union L^3 union dots $)
+
+== Operación de Concatenación
+Sean $L_1$ y $L_2$ dos lenguajes de la UMSS:
+
+#formula_umss($ L_1 L_2 = {x y : x in L_1, y in L_2} $)
+
+#v(1fr)
+#text(size: 12pt, fill: gray, [Referencia: Manual de Imagen Institucional UMSS - pág. 26])

@@ -1,79 +1,120 @@
-// lib.typ - Plantilla oficial FCyT UMSS
+// lib.typ - Plantilla Institucional UMSS (Fiel al Manual de Marca)
+#let theme-state = state("tema", "claro")
 
-#let fcyt-theme(
-  titulo: none,
+#let umss-stargazer(
+  titulo: "",
   subtitulo: none,
-  autor: none,
-  tema: "claro", // "claro", "oscuro" o "gris"
-  aspect-ratio: "16-9",
+  autor: "",
+  facultad: "Facultad de Ciencias y Tecnología",
+  logo_u: none, 
+  logo_f: none, 
+  tema: "claro", // "claro" u "oscuro"
   body
 ) = {
-  // 1. Diccionario de colores centralizado
-  let paleta = (
-    oscuro: (fondo: rgb("#000814"), texto: rgb("#FFF3B0"), titulo: rgb("#FFFFFF"), acento: rgb("#00B4D8")),
-    gris:   (fondo: rgb("#E9ECEF"), texto: rgb("#001D3D"), titulo: rgb("#1A1A1A"), acento: rgb("#0077B6")),
-    claro:  (fondo: rgb("#FFFFFF"), texto: rgb("#212121"), titulo: rgb("#002D62"), acento: rgb("#D9480F")),
-  ).at(tema)
+  theme-state.update(tema)
 
-  // 2. Configuración de página
+  // 1. COLORES OFICIALES (Manual de Marca)
+  let paleta = if tema == "oscuro" {
+    (
+      fondo: rgb("#000814"),
+      texto: rgb("#FFF3B0"),
+      primario: rgb("#004A99"),   // Azul UMSS
+      secundario: rgb("#E30613"), // Rojo Autonomía
+      gris: rgb("#D1D3D4")       // Gris claro para contraste
+    )
+  } else {
+    (
+      fondo: rgb("#FFFFFF"),
+      texto: rgb("#212121"),
+      primario: rgb("#004A99"),   // Azul UMSS
+      secundario: rgb("#E30613"), // Rojo Autonomía
+      gris: rgb("#58595B")       // Gris institucional
+    )
+  }
+
+  // 2. CONFIGURACIÓN DE PÁGINA (Respetando áreas de protección)
   set page(
-    paper: "presentation-" + aspect-ratio,
+    paper: "presentation-16-9",
     fill: paleta.fondo,
-    margin: (x: 2cm, y: 1.5cm),
+    margin: (top: 3cm, bottom: 1.8cm, x: 2cm),
+    
+    header: context {
+      let headings = query(heading.where(level: 1).before(here()))
+      let sec_actual = if headings.len() > 0 { headings.last().body } else { [] }
+      
+      block(width: 100%, inset: (top: 0.8cm))[
+        #grid(
+          columns: (1fr, 2fr, 1fr),
+          align: horizon,
+          // Área de protección para el logo de la Universidad
+          if logo_u != none { align(left, image("template/Anexos/UMSS-horizontal.png", height: 35pt)) } else { [] },
+          align(center)[
+            #set text(size: 11pt, fill: paleta.primario, weight: "bold")
+            UNIVERSIDAD MAYOR DE SAN SIMÓN
+            #v(-0.6em)
+            #text(size: 9pt, fill: paleta.gris, weight: "regular", facultad)
+          ],
+          // Área de protección para el logo de la Facultad
+          if logo_f != none { align(right, image("template/Anexos/FCYT-horizontal.png", height: 35pt)) } else { [] }
+        )
+        #v(0.3em)
+        #line(length: 100%, stroke: 1.5pt + paleta.primario)
+        #set text(size: 10pt, fill: paleta.primario.lighten(20%))
+        #h(1fr) #sec_actual
+      ]
+    },
+
+    footer: context {
+      block(width: 100%, inset: (bottom: 0.8cm))[
+        #line(length: 100%, stroke: 0.5pt + paleta.gris)
+        #set text(size: 10pt, fill: paleta.gris)
+        #autor #h(1fr) #titulo #h(1fr) #counter(page).display("1 / 1", both: true)
+      ]
+    }
   )
 
-  // 3. Configuración de texto y reglas
-  set text(font: "DejaVu Sans", fill: paleta.texto, size: 24pt, lang: "es")
+  // 3. REGLAS TIPOGRÁFICAS (Basado en Uni Sans / DejaVu)
+  set text(font: "DejaVu Sans", fill: paleta.texto, size: 22pt, lang: "es")
 
-  // Títulos de diapositivas (Nivel 2) con salto de página
+  // Título de Diapositiva (Nivel 2)
   show heading.where(level: 2): it => {
     pagebreak(weak: true)
-    set text(fill: paleta.titulo, size: 28pt)
-    it.body
-    v(-0.3em)
-    line(length: 100%, stroke: 2pt + paleta.acento)
-    v(0.5em)
+    block(width: 100%, inset: (bottom: 0.5em))[
+      #set text(fill: paleta.primario, size: 26pt, weight: "bold")
+      #it.body
+      #v(-0.4em)
+      #line(length: 100%, stroke: 2pt + paleta.secundario)
+    ]
   }
 
-  // Títulos de sección (Nivel 1) para separadores
-  show heading.where(level: 1): it => {
-    pagebreak(weak: true)
-    set align(center + horizon)
-    set text(fill: paleta.titulo, size: 36pt)
-    it.body
-    v(0.2em)
-    line(length: 80%, stroke: 3pt + paleta.acento)
-  }
-
-  // 4. Portada (Slide de título)
-  if titulo != none {
+  // Portada Institucional
+  if titulo != "" {
+    set page(header: none, footer: none)
     align(center + horizon)[
-      #text(fill: paleta.titulo, size: 40pt, weight: "bold", titulo)
-      #if subtitulo != none {
-        v(0.5em)
-        text(fill: paleta.acento, size: 26pt, subtitulo)
-      }
-      #v(2em)
-      #if autor != none { text(size: 20pt, autor) }
+      #if logo_u != none { image("template/Anexos/UMSS-horizontal.png", height: 90pt); v(1.5em) }
+      #text(fill: paleta.primario, size: 40pt, weight: "bold", titulo)
+      #v(0.2em)
+      #text(fill: paleta.secundario, size: 24pt, weight: "medium", subtitulo)
+      #v(3em)
+      #text(size: 20pt, autor)
+      #v(0.5em)
+      #text(size: 14pt, fill: paleta.gris, "Cochabamba - Bolivia")
     ]
   }
 
   body
 }
 
-// --- COMPONENTES PARA EL USUARIO (Exportados) ---
-
-#let formula_box(tema, body) = {
-  let color_acento = if tema == "oscuro" { rgb("#00B4D8") } else if tema == "gris" { rgb("#0077B6") } else { rgb("#D9480F") }
+// Bloque para Fórmulas de Ingeniería (Contraste reforzado)
+#let formula_umss(body) = context {
+  let t = theme-state.get()
+  let accent = if t == "oscuro" { rgb("#00B4D8") } else { rgb("#004A99") }
   align(center, block(
-    fill: color_acento.lighten(92%),
-    stroke: (left: 6pt + color_acento),
-    inset: 1.2em, radius: 4pt, width: 95%,
+    fill: accent.lighten(95%),
+    stroke: (left: 5pt + accent),
+    inset: 1.2em, radius: 4pt, width: 90%,
     text(fill: black, body)
   ))
-}
 
-#let diagrama_box(tema, txt) = {
-  let color_acento = if tema == "oscuro" { rgb("#00B4D8") } else if tema == "gris" { rgb("#0077B6") } else { rgb("#D9480F") }
-  rect(fill: color_acento, stroke: 1pt + black, radius: 5pt, inset: 10pt, text(fill: white, weight: "bold", txt))
+  
 }
